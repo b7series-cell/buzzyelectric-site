@@ -1,0 +1,111 @@
+---
+// Services, process, FAQ, quote and footer, shared by renditions 1 and 3.
+import { business, services, steps, areas, faqs, serviceOptions } from '../data/site';
+import { serviceSlugByIndex } from '../data/servicePages';
+const { base = '' } = Astro.props as { base?: string };
+const bolt = 'M13 2 4 14h7l-1 8 9-12h-7l1-8z';
+---
+
+    <!-- Services -->
+    <section id="services" class="section">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <h2>Electrical work for Brevard homes and businesses.</h2>
+          <p>From standby power to smart lighting, our licensed crew handles the whole job under one license.</p>
+        </div>
+        <ul class="services">
+          {services.map((s, i) => (
+            <li class="service" data-reveal style={`--d: ${(i % 2) * 80}ms`}>
+              <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={bolt} /></svg>
+              <div>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+                {serviceSlugByIndex[i] && <a class="service-more" href={`${base}/services/${serviceSlugByIndex[i]}`}>Learn more</a>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Process -->
+    <section id="process" class="section section-dark">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <h2>Permits and inspections? Handled.</h2>
+          <p>No guesswork and no surprises, from your first message to final inspection.</p>
+        </div>
+        <ol class="steps">
+          {steps.map((s, i) => (
+            <li class="step" data-reveal style={`--d: ${i * 90}ms`}>
+              <span class="step-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section">
+      <div class="wrap faq-grid">
+        <div class="section-head" data-reveal>
+          <h2>Questions, answered.</h2>
+          <p>Anything else? Call us at <a href={business.phoneHref}>{business.phone}</a>.</p>
+        </div>
+        <div class="faqs" data-reveal style="--d: 100ms">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Quote + contact + service area -->
+    <section id="quote" class="section section-tint">
+      <div class="wrap contact-grid">
+        <div class="contact-info" data-reveal>
+          <h2>Let’s get your project powered up.</h2>
+          <p>Tell us what you need and we’ll get back to you with next steps and a no-pressure quote.</p>
+          <dl class="contact-list">
+            <div><dt>Call</dt><dd><a href={business.phoneHref}>{business.phone}</a></dd></div>
+            <div><dt>Email</dt><dd><a href={`mailto:${business.email}`}>{business.email}</a></dd></div>
+            <div><dt>Office</dt><dd>{business.address}<br />{business.city}</dd></div>
+          </dl>
+          <h3 class="areas-title">Serving all of Brevard County</h3>
+          <p class="areas">{areas.join(', ')}, and everywhere from Titusville to the south county line.</p>
+        </div>
+
+        <form
+          id="quote-form"
+          class="form"
+          data-reveal
+          style="--d: 120ms"
+          action={`mailto:${business.email}`}
+          method="post"
+          enctype="text/plain"
+        >
+          <div class="field-row">
+            <label>Full name<input name="name" autocomplete="name" required /></label>
+            <label>Phone<input name="phone" type="tel" autocomplete="tel" required /></label>
+          </div>
+          <div class="field-row">
+            <label>Email<input name="email" type="email" autocomplete="email" required /></label>
+            <label>City or ZIP<input name="city" autocomplete="postal-code" /></label>
+          </div>
+          <label>Service needed
+            <select name="service" required>
+              <option value="">Choose a service</option>
+              {serviceOptions.map((o) => <option>{o}</option>)}
+            </select>
+          </label>
+          <label>Tell us about the project<textarea name="message" rows="4"></textarea></label>
+          <button class="btn btn-block" type="submit">Request a quote</button>
+          <p class="form-note">Opens an email to {business.email}. We never share your info.</p>
+        </form>
+      </div>
+    </section>

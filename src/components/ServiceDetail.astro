@@ -1,0 +1,142 @@
+---
+// A service page body (generators, panel upgrades), shared by every rendition.
+// The rendition sets the look with `variant`, which maps to a theme block in service.css.
+import { business } from '../data/site';
+import type { ServicePage } from '../data/servicePages';
+
+interface Props {
+  page: ServicePage;
+  home: string; // rendition home path: '' | '/v2' | '/v3' | '/v4'
+  variant: 'v1' | 'v2' | 'v3' | 'v4';
+  mascot?: string; // optional Buzzy pose for the Buzzy rendition
+}
+
+const { page, home, variant, mascot } = Astro.props;
+const h = home || '/';
+---
+
+<div class={`sd sd--${variant}`}>
+  <section class="sd-hero">
+    <div class="wrap sd-hero-grid">
+      <div class="sd-hero-copy">
+        <nav class="sd-crumbs" aria-label="Breadcrumb">
+          <a href={h}>Home</a>
+          <span aria-hidden="true">/</span>
+          <a href={`${h}#services`}>Services</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{page.title}</span>
+        </nav>
+        <h1 class="sd-enter" style="--d: 0ms">{page.headline}</h1>
+        <p class="sd-lede sd-enter" style="--d: 120ms">{page.lede}</p>
+        <div class="sd-actions sd-enter" style="--d: 240ms">
+          <a class="sd-btn sd-btn-primary" href={`${h}#quote`}>Request a quote</a>
+          <a class="sd-btn sd-btn-ghost" href={business.phoneHref}>Call {business.phone}</a>
+        </div>
+        <p class="sd-license sd-enter" style="--d: 320ms">Licensed and insured, License #{business.license}</p>
+      </div>
+      <figure class="sd-video sd-enter" style="--d: 200ms">
+        <video src={page.video} poster={page.poster} muted loop playsinline preload="metadata" data-sd-video></video>
+        <button class="sd-sound" type="button" aria-pressed="false" data-sd-sound>Sound on</button>
+        <figcaption>Buzzy to the rescue</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sd-section">
+    <div class="wrap sd-two">
+      <h2 data-reveal>{page.introTitle}</h2>
+      <div class="sd-prose" data-reveal style="--d: 100ms">
+        {page.intro.map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="sd-section sd-tint">
+    <div class="wrap">
+      <h2 class="sd-head" data-reveal>{page.pointsTitle}</h2>
+      <ul class="sd-points">
+        {page.points.map((pt, i) => (
+          <li data-reveal style={`--d: ${(i % 3) * 80}ms`}>
+            <svg class="sd-bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" /></svg>
+            <h3>{pt.title}</h3>
+            <p>{pt.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="sd-section">
+    <div class="wrap sd-two">
+      <div data-reveal>
+        <h2>{page.listTitle}</h2>
+        <ul class="sd-checks">
+          {page.list.map((l) => <li>{l}</li>)}
+        </ul>
+        <p class="sd-note">{page.note}</p>
+        {mascot && <img class="sd-mascot" src={mascot} alt="" width="220" height="280" loading="lazy" />}
+      </div>
+      <div data-reveal style="--d: 120ms">
+        <h2>How it works</h2>
+        <ol class="sd-steps">
+          {page.steps.map((s, i) => (
+            <li>
+              <span class="sd-num" aria-hidden="true">{i + 1}</span>
+              <div><h3>{s.title}</h3><p>{s.text}</p></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sd-section sd-tint">
+    <div class="wrap sd-narrow">
+      <h2 class="sd-head" data-reveal>Common questions</h2>
+      <div class="sd-faqs">
+        {page.faqs.map((f, i) => (
+          <details class="sd-faq" data-reveal style={`--d: ${i * 60}ms`}>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sd-cta">
+    <div class="wrap sd-cta-row" data-reveal>
+      <div>
+        <h2>Ready to talk it through?</h2>
+        <p>Tell us about your Palm Bay or Brevard County project and we’ll set up the next step.</p>
+      </div>
+      <div class="sd-actions">
+        <a class="sd-btn sd-btn-primary" href={`${h}#quote`}>Request a quote</a>
+        <a class="sd-btn sd-btn-ghost" href={business.phoneHref}>Call {business.phone}</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  // Story video: plays muted when on screen (unless the visitor prefers reduced motion),
+  // with a button to turn the sound on.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLVideoElement>('[data-sd-video]').forEach((video) => {
+    const button = video.parentElement?.querySelector<HTMLButtonElement>('[data-sd-sound]');
+    if (reduce) {
+      video.controls = true;
+    } else {
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) video.play().catch(() => (video.controls = true));
+        else video.pause();
+      }, { threshold: 0.35 }).observe(video);
+    }
+    button?.addEventListener('click', () => {
+      video.muted = !video.muted;
+      if (!video.muted) video.play().catch(() => {});
+      button.setAttribute('aria-pressed', String(!video.muted));
+      button.textContent = video.muted ? 'Sound on' : 'Sound off';
+    });
+  });
+</script>

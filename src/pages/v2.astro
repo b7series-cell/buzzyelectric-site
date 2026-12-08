@@ -1,0 +1,221 @@
+---
+// Rendition 2: "Classic". Close to the current buzzyelectric.com layout (blue info bar,
+// van hero, trust cards, service cards, navy service-area tiles), with motion added.
+import Base from '../layouts/Base.astro';
+import '../styles/v2.css';
+import { business, services, steps, areas, faqs, serviceOptions } from '../data/site';
+import { icons, serviceIcons } from '../data/icons';
+import { serviceSlugByIndex } from '../data/servicePages';
+import HeaderClassic from '../components/HeaderClassic.astro';
+import FooterClassic from '../components/FooterClassic.astro';
+
+const trust = [
+  { icon: 'shield', title: 'Licensed and insured', text: 'Protected work by a Florida electrical contractor' },
+  { icon: 'badge', title: 'License', text: `#${business.license}` },
+  { icon: 'clipboard', title: 'Permits and inspections', text: 'We handle all of them for you' },
+  { icon: 'pin', title: 'All of Brevard County', text: 'Based in Palm Bay, serving the Space Coast' },
+];
+
+const why = [
+  `Licensed and insured, License #${business.license}`,
+  'Clear, written quotes before work starts',
+  'All permits and inspections handled',
+  'Clean job sites and respect for your property',
+  'Local to Palm Bay, serving all of Brevard',
+  'Homes, new builds and commercial, one team',
+];
+
+const permits = [
+  { title: 'We pull the permit', text: 'We file the electrical permit with your city or Brevard County before work starts.' },
+  { title: 'We schedule the inspections', text: 'Rough-in, final and anything else your job requires, booked by us.' },
+  { title: 'You get code-compliant work', text: 'Your project is finished, inspected and on record the right way.' },
+];
+---
+
+<Base
+  title="Licensed Electrician in Palm Bay & Brevard County | Buzzy Electric"
+  description="Buzzy Electric is a licensed and insured Palm Bay electrical contractor for residential, commercial and new construction work across Brevard County. We handle every permit and inspection."
+>
+  <div class="v2">
+    <HeaderClassic />
+
+    <main id="main">
+      <!-- Hero with the van -->
+      <section class="hero">
+        <div class="hero-bg" aria-hidden="true"></div>
+        <div class="wrap hero-inner">
+          <p class="kicker enter" style="--d: 0ms">Palm Bay, Melbourne and all of Brevard County</p>
+          <h1>
+            <span class="line enter" style="--d: 80ms">Brevard County’s</span>
+            <span class="line hl enter" style="--d: 200ms">Licensed &amp; Insured</span>
+            <span class="line enter" style="--d: 320ms">Electricians</span>
+          </h1>
+          <p class="lede enter" style="--d: 440ms">
+            A Palm Bay electrical contractor for new construction, residential, commercial and maintenance work. We pull every permit and schedule every inspection, so your job gets done right and done to code.
+          </p>
+          <div class="actions enter" style="--d: 560ms">
+            <a class="btn btn-yellow" href="#quote">Get a quote <svg class="ic arrow" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.arrow} /></a>
+            <a class="btn btn-outline" href={business.phoneHref}>Call {business.phone}</a>
+          </div>
+        </div>
+        <div class="hero-van" aria-hidden="true"></div>
+      </section>
+
+      <!-- Trust cards overlapping the hero -->
+      <div class="wrap trust">
+        {trust.map((t, i) => (
+          <div class="trust-card" data-reveal style={`--d: ${i * 90}ms`}>
+            <span class="trust-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons[t.icon]} /></span>
+            <h2>{t.title}</h2>
+            <p>{t.text}</p>
+          </div>
+        ))}
+      </div>
+
+      <!-- Services -->
+      <section id="services" class="section">
+        <div class="wrap">
+          <div class="head center" data-reveal>
+            <p class="kicker blue">Electrical services</p>
+            <h2>Electrical work for Brevard homes and businesses</h2>
+            <p>From Generac standby power to smart lighting and gate openers, our licensed crew plans the job, pulls the permits and sees it through final inspection.</p>
+          </div>
+          <div class="cards">
+            {services.map((s, i) => (
+              <article class="card" data-reveal style={`--d: ${(i % 4) * 80}ms`}>
+                <span class="card-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons[serviceIcons[i]]} /></span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+                <a href={serviceSlugByIndex[i] ? `/v2/services/${serviceSlugByIndex[i]}` : '#quote'} class="card-link">{serviceSlugByIndex[i] ? 'Learn more' : 'Get a quote'} <svg class="ic arrow" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.arrow} /></a>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- Why us + permits -->
+      <section id="why" class="section section-tint">
+        <div class="wrap why">
+          <div data-reveal>
+            <p class="kicker blue">Why Buzzy Electric</p>
+            <h2>Why Brevard homeowners and builders choose us</h2>
+            <p class="why-text">Hiring an electrician shouldn’t be a gamble. Every job we take is done under our license, to code and with the right permits. We show up when we say we will, explain the work in plain language and leave your home or job site clean.</p>
+            <ul class="checks">
+              {why.map((w, i) => (
+                <li data-reveal style={`--d: ${i * 60}ms`}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.check} />{w}</li>
+              ))}
+            </ul>
+          </div>
+          <div class="permit-card" data-reveal style="--d: 150ms">
+            <h3>Permits and inspections? Handled.</h3>
+            <p>Skip the trips to the building department. We take care of the whole process.</p>
+            <ol>
+              {permits.map((p, i) => (
+                <li>
+                  <span class="num">{String(i + 1).padStart(2, '0')}</span>
+                  <div><strong>{p.title}</strong><p>{p.text}</p></div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- Service areas -->
+      <section id="areas" class="section section-navy">
+        <div class="wrap">
+          <div class="head center" data-reveal>
+            <p class="kicker">Service areas</p>
+            <h2>Electrician serving all of Brevard County</h2>
+            <p>Based in Palm Bay, we serve homes, builders and businesses across the whole county.</p>
+          </div>
+          <ul class="towns">
+            {areas.map((a, i) => (
+              <li class={i === 0 ? 'town home-base' : 'town'} data-reveal style={`--d: ${(i % 4) * 60 + Math.floor(i / 4) * 60}ms`}>
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.pin} />
+                <span>{a}{i === 0 && <small>Our home base</small>}</span>
+              </li>
+            ))}
+          </ul>
+          <p class="towns-note" data-reveal>Anywhere in Brevard County, from Titusville to the south county line. <a href="#quote">Request a quote</a></p>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section class="section">
+        <div class="wrap">
+          <div class="head center" data-reveal>
+            <p class="kicker blue">How it works</p>
+            <h2>How your electrical project works</h2>
+            <p>No guesswork and no surprises, from your first message to final inspection.</p>
+          </div>
+          <ol class="flow" data-reveal>
+            {steps.map((s, i) => (
+              <li style={`--d: ${i * 160 + 200}ms`}>
+                <span class="flow-num">{i + 1}</span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" class="section section-tint">
+        <div class="wrap narrow">
+          <div class="head center" data-reveal>
+            <p class="kicker blue">FAQ</p>
+            <h2>Questions about hiring an electrician</h2>
+          </div>
+          <div class="faqs">
+            {faqs.map((f, i) => (
+              <details class="faq" data-reveal style={`--d: ${i * 70}ms`} open={i === 0}>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- Quote -->
+      <section id="quote" class="section section-navy quote">
+        <div class="wrap quote-grid">
+          <div data-reveal>
+            <p class="kicker">Request a quote</p>
+            <h2>Let’s get your project powered up</h2>
+            <p class="quote-text">Tell us what you need and we’ll get back to you with next steps and a no-pressure quote.</p>
+            <ul class="contact">
+              <li><span class="contact-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.phone} /></span><div><small>Call</small><a href={business.phoneHref}>{business.phone}</a></div></li>
+              <li><span class="contact-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.mail} /></span><div><small>Email</small><a href={`mailto:${business.email}`}>{business.email}</a></div></li>
+              <li><span class="contact-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.pin} /></span><div><small>Office</small>{business.address}, {business.city}</div></li>
+            </ul>
+          </div>
+          <form id="quote-form" class="form" data-reveal style="--d: 120ms" action={`mailto:${business.email}`} method="post" enctype="text/plain">
+            <h3>Tell us about your project</h3>
+            <div class="row">
+              <label>Full name<input name="name" autocomplete="name" required /></label>
+              <label>Phone<input name="phone" type="tel" autocomplete="tel" required /></label>
+            </div>
+            <div class="row">
+              <label>Email<input name="email" type="email" autocomplete="email" required /></label>
+              <label>City or ZIP<input name="city" autocomplete="postal-code" /></label>
+            </div>
+            <label>Service needed
+              <select name="service" required>
+                <option value="">Choose a service</option>
+                {serviceOptions.map((o) => <option>{o}</option>)}
+              </select>
+            </label>
+            <label>Project details<textarea name="message" rows="4"></textarea></label>
+            <button class="btn btn-yellow btn-block" type="submit">Request a quote</button>
+            <p class="form-note">Opens an email to {business.email}. We never share your info.</p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <FooterClassic />
+  </div>
+</Base>

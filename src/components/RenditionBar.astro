@@ -1,0 +1,91 @@
+---
+// Thin bar above the site header for switching between design renditions.
+// It keeps you on the same page (home or a service page) when you switch.
+// Remove this component from the layout before launch.
+const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = Astro.url.pathname.slice(baseUrl.length).replace(/\/$/, '') || '/';
+const match = path.match(/^\/(v[234])(\/.*)?$/);
+const current = match ? `/${match[1]}` : '/';
+const rest = match ? match[2] || '' : path === '/' ? '' : path;
+const options = [
+  { base: '', key: '/', label: '1 Less is more' },
+  { base: '/v2', key: '/v2', label: '2 Classic' },
+  { base: '/v3', key: '/v3', label: '3 Cinematic' },
+  { base: '/v4', key: '/v4', label: '4 Buzzy' },
+];
+---
+
+<div class="rbar">
+  <div class="rbar-row">
+    <span class="rbar-label">Design options</span>
+    <nav aria-label="Design options">
+      {options.map((o) => (
+        <a href={`${o.base}${rest}` || '/'} aria-current={current === o.key ? 'page' : undefined}>{o.label}</a>
+      ))}
+    </nav>
+  </div>
+</div>
+
+<style>
+  .rbar {
+    position: relative;
+    z-index: 70;
+    background: #05070d;
+    color: #a9b3c7;
+    font-family: 'Montserrat Variable', system-ui, sans-serif;
+    font-size: 0.75rem;
+  }
+  .rbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    min-height: 2rem;
+    padding: 0.25rem 1rem;
+    flex-wrap: wrap;
+  }
+  nav {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  a {
+    padding: 0.2rem 0.7rem;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: 999px;
+    color: #e8ecf5;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+  a:hover {
+    border-color: #fbcb0c;
+  }
+  a[aria-current='page'] {
+    background: #fbcb0c;
+    border-color: #fbcb0c;
+    color: #0a1633;
+  }
+  @media (max-width: 520px) {
+    .rbar-label {
+      display: none;
+    }
+    nav {
+      gap: 0.25rem;
+      flex-wrap: nowrap;
+    }
+    a {
+      padding: 0.15rem 0.45rem;
+      font-size: 0.6875rem;
+    }
+  }
+  a:focus-visible {
+    outline: 2px solid #fbcb0c;
+    outline-offset: 2px;
+  }
+</style>

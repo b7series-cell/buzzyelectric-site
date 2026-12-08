@@ -1,0 +1,102 @@
+---
+import '@fontsource-variable/montserrat';
+import RenditionBar from '../components/RenditionBar.astro';
+import { business, areas } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Electrician',
+  name: business.name,
+  telephone: '+1-321-768-3496',
+  email: business.email,
+  url: 'https://buzzyelectric.com/',
+  logo: 'https://buzzyelectric.com/logo.png',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: business.address,
+    addressLocality: 'Palm Bay',
+    addressRegion: 'FL',
+    postalCode: '32907',
+    addressCountry: 'US',
+  },
+  areaServed: areas.map((name) => ({ '@type': 'City', name })),
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0a1633" />
+    <!-- Design previews: keep search engines from indexing these pages. -->
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </head>
+  <body>
+    <RenditionBar />
+    <slot />
+    <script>
+      // Scroll reveals: elements with [data-reveal] fade up once as they enter view.
+      // Content stays visible without JS (the hidden state only applies under html.js).
+      const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce || !('IntersectionObserver' in window)) {
+        items.forEach((el) => el.classList.add('is-in'));
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add('is-in');
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.1 },
+        );
+        items.forEach((el) => io.observe(el));
+      }
+
+      // Header gains a class once the page scrolls.
+      const header = document.querySelector('[data-header]');
+      const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      // Quote form: compose an email to the shop with the details filled in.
+      const form = document.querySelector<HTMLFormElement>('#quote-form');
+      form?.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        if (!form.reportValidity()) return;
+        const d = new FormData(form);
+        const lines = [
+          `Name: ${d.get('name')}`,
+          `Phone: ${d.get('phone')}`,
+          `Email: ${d.get('email')}`,
+          `City or ZIP: ${d.get('city')}`,
+          `Service: ${d.get('service')}`,
+          '',
+          `${d.get('message')}`,
+        ];
+        const subject = `Quote request: ${d.get('service')}`;
+        window.location.href = `mailto:sales@buzzyelectric.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+      });
+    </script>
+  </body>
+</html>

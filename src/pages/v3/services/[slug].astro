@@ -1,0 +1,26 @@
+---
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/global.css';
+import '../../../styles/v3.css';
+import '../../../styles/service.css';
+import ServiceDetail from '../../../components/ServiceDetail.astro';
+import HeaderSimple from '../../../components/HeaderSimple.astro';
+import FooterSimple from '../../../components/FooterSimple.astro';
+import { servicePages } from '../../../data/servicePages';
+
+export function getStaticPaths() {
+  return servicePages.map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+
+const { page } = Astro.props;
+---
+
+<Base title={page.metaTitle} description={page.description}>
+  <div class="v3">
+    <HeaderSimple home="/v3" />
+    <main id="main">
+      <ServiceDetail page={page} home="/v3" variant="v3" />
+    </main>
+    <FooterSimple home="/v3" />
+  </div>
+</Base>

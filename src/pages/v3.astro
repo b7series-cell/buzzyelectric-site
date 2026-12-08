@@ -1,0 +1,290 @@
+---
+// Rendition 3: "Cinematic". A dark, animated hero in the spirit of thetrademethod.com:
+// a circuit board powers on with flowing current and lightning arcs, headline lines rise out of masks,
+// and the second line carries the brand gradient. Lower sections reuse rendition 1 in dark.
+import Base from '../layouts/Base.astro';
+import '../styles/global.css';
+import '../styles/v3.css';
+import SimpleSections from '../components/SimpleSections.astro';
+import HeaderSimple from '../components/HeaderSimple.astro';
+import FooterSimple from '../components/FooterSimple.astro';
+import { business } from '../data/site';
+---
+
+<Base
+  title="Licensed Electrician in Palm Bay & Brevard County | Buzzy Electric"
+  description="Buzzy Electric is a licensed and insured Palm Bay electrical contractor for residential, commercial and new construction work across Brevard County. We handle every permit and inspection."
+>
+  <div class="v3">
+    <HeaderSimple home="/v3" />
+
+    <main id="main">
+      <section class="cine" id="cine">
+        <canvas class="cine-canvas" aria-hidden="true"></canvas>
+        <div class="cine-grain" aria-hidden="true"></div>
+        <div class="wrap cine-inner">
+          <p class="cine-label fade" style="--d: 0s">Licensed electricians in Palm Bay, FL</p>
+          <h1>
+            <span class="rv"><span style="--d: .12s">Power you can count on,</span></span>
+            <span class="rv"><span class="grad" style="--d: .28s">all across Brevard.</span></span>
+          </h1>
+          <p class="cine-sub fade" style="--d: .5s">
+            We plan the job, pull every permit and see it through final inspection. Homes, new builds and businesses, one licensed team.
+          </p>
+          <div class="cine-actions fade" style="--d: .65s">
+            <a class="pill pill-blue" href="#quote">Request a quote</a>
+            <span class="pill pill-chip"><span class="live" aria-hidden="true"></span>Licensed #{business.license}</span>
+            <a class="cine-link" href="#services">See our services</a>
+          </div>
+        </div>
+        <a class="cine-float fade" style="--d: 1s" href={business.phoneHref}>
+          <span>Talk to an electrician</span>
+          <span class="pill pill-blue">Call {business.phone}</span>
+        </a>
+      </section>
+
+      <SimpleSections base="/v3" />
+    </main>
+    <FooterSimple />
+  </div>
+</Base>
+
+<script>
+  // Hero: a circuit board powers on. Traces light up, current pulses race along them,
+  // pads flash when the current arrives, and lightning arcs jump between terminals.
+  const section = document.getElementById('cine');
+  const canvas = section?.querySelector('canvas');
+  const ctx = canvas?.getContext('2d');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  type Pt = { x: number; y: number };
+  type Trace = { pts: Pt[]; lens: number[]; total: number; alpha: number; pulses: number[]; speed: number; flash: number };
+  type Arc = { a: Pt; b: Pt; born: number; life: number; paths: Pt[][] };
+
+  if (section && canvas && ctx) {
+    requestAnimationFrame(() => section.classList.add('on'));
+
+    let w = 0, h = 0;
+    let traces: Trace[] = [];
+    let terminals: Pt[] = [];
+    let arcs: Arc[] = [];
+    let start = 0, nextArc = 900, raf = 0, visible = true;
+    const POWER_ON = 1600;
+
+    let seed = 11;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+    const build = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = section.clientWidth;
+      h = section.clientHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Route traces on a grid the way a circuit board does: straight runs with 45 degree jogs.
+      seed = 11;
+      const g = 28;
+      const count = Math.round((w * h) / 26000);
+      const dirs = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+      traces = [];
+      terminals = [];
+      for (let t = 0; t < count; t++) {
+        let x = Math.round((rand() * w) / g) * g;
+        let y = Math.round((rand() * h) / g) * g;
+        let d = Math.floor(rand() * 4) * 2;
+        const pts: Pt[] = [{ x, y }];
+        const runs = 3 + Math.floor(rand() * 4);
+        for (let r = 0; r < runs; r++) {
+          const len = (2 + Math.floor(rand() * 6)) * g;
+          const [dx, dy] = dirs[d];
+          x += dx * len; y += dy * len;
+          pts.push({ x, y });
+          d = (d + (rand() > 0.5 ? 1 : 7)) % 8;
+        }
+        const lens = [0];
+        for (let i = 1; i < pts.length; i++) lens.push(lens[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+        // Quieter behind the headline on the left, brighter on the right.
+        const cx = pts[0].x / w;
+        const alpha = cx < 0.5 ? 0.35 : 1;
+        traces.push({ pts, lens, total: lens[lens.length - 1], alpha, pulses: [-rand() * 1.5], speed: 0.25 + rand() * 0.35, flash: 0 });
+        if (cx > 0.5) terminals.push(pts[pts.length - 1]);
+      }
+    };
+
+    const at = (tr: Trace, dist: number): Pt => {
+      const d = Math.max(0, Math.min(dist, tr.total));
+      let i = 1;
+      while (i < tr.lens.length - 1 && tr.lens[i] < d) i++;
+      const a = tr.pts[i - 1], b = tr.pts[i];
+      const f = (d - tr.lens[i - 1]) / (tr.lens[i] - tr.lens[i - 1] || 1);
+      return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+    };
+
+    const strokeRange = (tr: Trace, from: number, to: number) => {
+      const a = at(tr, from);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      for (let i = 1; i < tr.pts.length; i++) if (tr.lens[i] > from && tr.lens[i] < to) ctx.lineTo(tr.pts[i].x, tr.pts[i].y);
+      const b = at(tr, to);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    };
+
+    // Jagged lightning between two points, with a branch or two.
+    const bolt = (a: Pt, b: Pt, rough: number): Pt[] => {
+      let pts = [a, b];
+      for (let k = 0; k < 6; k++) {
+        const next: Pt[] = [pts[0]];
+        for (let i = 1; i < pts.length; i++) {
+          const p = pts[i - 1], q = pts[i];
+          const len = Math.hypot(q.x - p.x, q.y - p.y);
+          const nx = -(q.y - p.y) / (len || 1), ny = (q.x - p.x) / (len || 1);
+          const off = (Math.random() - 0.5) * len * rough;
+          next.push({ x: (p.x + q.x) / 2 + nx * off, y: (p.y + q.y) / 2 + ny * off }, q);
+        }
+        pts = next;
+      }
+      return pts;
+    };
+
+    const spawnArc = (now: number) => {
+      if (terminals.length < 2) return;
+      const a = terminals[Math.floor(Math.random() * terminals.length)];
+      const near = terminals.filter((p) => p !== a && Math.hypot(p.x - a.x, p.y - a.y) > 80 && Math.hypot(p.x - a.x, p.y - a.y) < 420);
+      if (!near.length) return;
+      const b = near[Math.floor(Math.random() * near.length)];
+      const main = bolt(a, b, 0.45);
+      const paths = [main];
+      for (let k = 0; k < 2; k++) {
+        const from = main[Math.floor(main.length * (0.3 + Math.random() * 0.4))];
+        const ang = Math.atan2(b.y - a.y, b.x - a.x) + (Math.random() - 0.5) * 1.6;
+        const len = 30 + Math.random() * 70;
+        paths.push(bolt(from, { x: from.x + Math.cos(ang) * len, y: from.y + Math.sin(ang) * len }, 0.6));
+      }
+      arcs.push({ a, b, born: now, life: 280 + Math.random() * 200, paths });
+    };
+
+    const drawPath = (p: Pt[]) => {
+      ctx.beginPath();
+      ctx.moveTo(p[0].x, p[0].y);
+      for (let i = 1; i < p.length; i++) ctx.lineTo(p[i].x, p[i].y);
+      ctx.stroke();
+    };
+
+    let last = 0;
+    const frame = (now: number) => {
+      if (!start) { start = now; last = now; }
+      const elapsed = now - start;
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      const power = reduce ? 1 : Math.min(elapsed / POWER_ON, 1);
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      for (const tr of traces) {
+        // Base copper trace, powering on from its start.
+        ctx.strokeStyle = `rgba(70, 120, 255, ${0.22 * tr.alpha})`;
+        ctx.lineWidth = 1.5;
+        strokeRange(tr, 0, tr.total * power);
+
+        // Solder pads at each end.
+        const end = tr.pts[tr.pts.length - 1];
+        const lit = tr.flash;
+        ctx.fillStyle = `rgba(${lit > 0 ? '251, 203, 12' : '70, 120, 255'}, ${(0.25 + lit * 0.75) * tr.alpha})`;
+        ctx.beginPath(); ctx.arc(tr.pts[0].x, tr.pts[0].y, 2.5, 0, Math.PI * 2); ctx.fill();
+        if (power >= 1) {
+          ctx.beginPath(); ctx.arc(end.x, end.y, 3.5 + lit * 2, 0, Math.PI * 2); ctx.fill();
+          if (lit > 0) {
+            const g = ctx.createRadialGradient(end.x, end.y, 0, end.x, end.y, 22);
+            g.addColorStop(0, `rgba(255, 236, 150, ${0.7 * lit * tr.alpha})`);
+            g.addColorStop(1, 'rgba(251, 203, 12, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(end.x, end.y, 22, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        tr.flash = Math.max(0, tr.flash - dt * 2.5);
+
+        // Current pulses: a bright head with a fading tail.
+        if (reduce || power < 1) continue;
+        for (let i = 0; i < tr.pulses.length; i++) {
+          tr.pulses[i] += dt * tr.speed;
+          const p = tr.pulses[i];
+          if (p < 0) continue;
+          const head = p * tr.total;
+          if (head > tr.total + 60) { tr.pulses[i] = -(0.4 + Math.random() * 2); tr.flash = 1; continue; }
+          const tail = Math.max(0, head - 70);
+          const hd = Math.min(head, tr.total);
+          const a = at(tr, tail), b = at(tr, hd);
+          const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+          grad.addColorStop(0, 'rgba(80, 140, 255, 0)');
+          grad.addColorStop(0.7, `rgba(120, 175, 255, ${0.8 * tr.alpha})`);
+          grad.addColorStop(1, `rgba(255, 245, 200, ${tr.alpha})`);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2.5;
+          ctx.shadowColor = 'rgba(110, 170, 255, 0.9)';
+          ctx.shadowBlur = 12;
+          strokeRange(tr, tail, hd);
+          ctx.shadowBlur = 0;
+          if (head <= tr.total) {
+            ctx.fillStyle = `rgba(255, 250, 225, ${tr.alpha})`;
+            ctx.beginPath(); ctx.arc(b.x, b.y, 2.2, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+
+      // Lightning arcs between terminals.
+      if (!reduce && power >= 1 && elapsed > nextArc) {
+        spawnArc(now);
+        nextArc = elapsed + 600 + Math.random() * 1200;
+      }
+      arcs = arcs.filter((arc) => now - arc.born < arc.life);
+      for (const arc of arcs) {
+        const age = (now - arc.born) / arc.life;
+        const flick = Math.random() > 0.25 ? 1 : 0.3;
+        const alpha = (1 - age) * flick;
+        if (Math.random() < 0.35) arc.paths[0] = bolt(arc.a, arc.b, 0.45);
+        ctx.shadowColor = 'rgba(140, 190, 255, 1)';
+        ctx.shadowBlur = 22;
+        arc.paths.forEach((p, i) => {
+          ctx.strokeStyle = `rgba(170, 205, 255, ${alpha * (i ? 0.55 : 0.9)})`;
+          ctx.lineWidth = i ? 1 : 2.2;
+          drawPath(p);
+        });
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+        ctx.lineWidth = 0.9;
+        drawPath(arc.paths[0]);
+        for (const end of [arc.a, arc.b]) {
+          const g = ctx.createRadialGradient(end.x, end.y, 0, end.x, end.y, 30);
+          g.addColorStop(0, `rgba(220, 235, 255, ${0.8 * alpha})`);
+          g.addColorStop(1, 'rgba(120, 170, 255, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(end.x, end.y, 30, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      section.style.setProperty('--flash', arcs.length ? String(0.05 + Math.random() * 0.05) : '0');
+
+      if (!reduce && visible) raf = requestAnimationFrame(frame);
+    };
+
+    build();
+    raf = requestAnimationFrame(frame);
+
+    // Pause when the hero is off screen.
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !reduce) { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(frame); }
+    }).observe(section);
+
+    let t: number | undefined;
+    window.addEventListener('resize', () => {
+      clearTimeout(t);
+      t = window.setTimeout(() => { build(); if (reduce) requestAnimationFrame(frame); }, 150);
+    });
+  }
+</script>

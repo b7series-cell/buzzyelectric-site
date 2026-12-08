@@ -1,0 +1,11 @@
+---
+import { business } from '../data/site';
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <img src="/logo.png" alt="Buzzy Electric" width="120" height="35" loading="lazy" />
+    <p>© {new Date().getFullYear()} Buzzy Electric. Florida License #{business.license}.</p>
+  </div>
+</footer>
+<a class="call-bar" href={business.phoneHref}>Call {business.phone}</a>
