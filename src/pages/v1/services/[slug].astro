@@ -1,10 +1,10 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import '../../../styles/v4.css';
+import '../../../styles/global.css';
 import '../../../styles/service.css';
 import ServiceDetail from '../../../components/ServiceDetail.astro';
-import HeaderBuzzy from '../../../components/HeaderBuzzy.astro';
-import FooterBuzzy from '../../../components/FooterBuzzy.astro';
+import HeaderSimple from '../../../components/HeaderSimple.astro';
+import FooterSimple from '../../../components/FooterSimple.astro';
 import { servicePages } from '../../../data/servicePages';
 
 export function getStaticPaths() {
@@ -15,11 +15,11 @@ const { page } = Astro.props;
 ---
 
 <Base title={page.metaTitle} description={page.description}>
-  <div class="v4">
-    <HeaderBuzzy />
+  <div class="v1">
+    <HeaderSimple home="/v1" />
     <main id="main">
-      <ServiceDetail page={page} home="/v4" variant="v4" mascot="/buzzy/front.png" />
+      <ServiceDetail page={page} home="/v1" variant="v1" />
     </main>
-    <FooterBuzzy />
+    <FooterSimple home="/v1" />
   </div>
 </Base>

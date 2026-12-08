@@ -1,47 +1,235 @@
 ---
+// Rendition 4: "Buzzy". Built around the mascot, Buzzy the Electric Bulldog:
+// his character-sheet palette, poses from the sheet, and his two rescue videos.
 import Base from '../layouts/Base.astro';
-import '../styles/global.css';
-import SimpleSections from '../components/SimpleSections.astro';
-import HeaderSimple from '../components/HeaderSimple.astro';
-import FooterSimple from '../components/FooterSimple.astro';
-import { business } from '../data/site';
+import '../styles/v4.css';
+import HeaderBuzzy from '../components/HeaderBuzzy.astro';
+import FooterBuzzy from '../components/FooterBuzzy.astro';
+import { business, services, steps, areas, faqs, serviceOptions } from '../data/site';
+import { icons, serviceIcons } from '../data/icons';
+import { serviceSlugByIndex } from '../data/servicePages';
 
-const bolt = 'M13 2 4 14h7l-1 8 9-12h-7l1-8z';
+const stories = [
+  {
+    video: '/buzzy/generator-story.mp4',
+    poster: '/buzzy/generator-poster.jpg',
+    title: 'When the storm knocks the power out',
+    text: 'Buzzy brings backup power to Brevard homes with standby generators that start on their own.',
+    href: '/services/generac-generators',
+    link: 'Standby generators',
+  },
+  {
+    video: '/buzzy/panel-story.mp4',
+    poster: '/buzzy/panel-poster.jpg',
+    title: 'When the old panel starts to spark',
+    text: 'Buzzy swaps worn-out and crowded panels for safe, labeled, permitted upgrades.',
+    href: '/services/panel-upgrades',
+    link: 'Panel upgrades',
+  },
+];
+
+const promises = [
+  `Licensed and insured, License #${business.license}`,
+  'Clear, written quotes before work starts',
+  'Every permit and inspection handled',
+  'Clean job sites and respect for your home',
+];
 ---
 
 <Base
   title="Licensed Electrician in Palm Bay & Brevard County | Buzzy Electric"
   description="Buzzy Electric is a licensed and insured Palm Bay electrical contractor for residential, commercial and new construction work across Brevard County. We handle every permit and inspection."
 >
-<HeaderSimple home="" />
+  <div class="v4">
+    <HeaderBuzzy />
 
-  <main id="main">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <h1 class="enter" style="--d: 0ms">Licensed electricians for all of Brevard County.</h1>
-          <p class="lede enter" style="--d: 120ms">
-            Based in Palm Bay. We plan the job, pull every permit and see it through final inspection, so it’s done right and done to code.
-          </p>
-          <div class="actions enter" style="--d: 240ms">
-            <a class="btn" href="#quote">Request a quote</a>
-            <a class="btn btn-ghost" href={business.phoneHref}>Call {business.phone}</a>
+    <main id="main">
+      <!-- Hero: Buzzy leaps in -->
+      <section class="bz-hero">
+        <div class="bz-rays" aria-hidden="true"></div>
+        <div class="wrap bz-hero-grid">
+          <div class="bz-hero-copy">
+            <p class="bz-tag bz-enter" style="--d: 0ms">Meet Buzzy, Brevard’s electric hero</p>
+            <h1 class="bz-enter" style="--d: 100ms">Power problems? <span>Buzzy’s on the way.</span></h1>
+            <p class="bz-lede bz-enter" style="--d: 220ms">
+              Licensed electricians from Palm Bay for homes, builders and businesses across Brevard County. We pull every permit and see every job through final inspection.
+            </p>
+            <div class="bz-actions bz-enter" style="--d: 340ms">
+              <a class="bz-btn bz-btn-yellow" href="#quote">Get a quote</a>
+              <a class="bz-btn bz-btn-outline" href={business.phoneHref}>Call {business.phone}</a>
+            </div>
           </div>
-          <ul class="facts enter" style="--d: 360ms">
-            <li>Licensed and insured, #{business.license}</li>
-            <li>Permits and inspections handled</li>
-            <li>Written quotes</li>
+          <div class="bz-hero-art" aria-hidden="true">
+            <svg class="bz-spark s1" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" /></svg>
+            <svg class="bz-spark s2" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" /></svg>
+            <svg class="bz-spark s3" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" /></svg>
+            <div class="bz-buzzy">
+              <img src="/buzzy/leap.png" alt="" width="423" height="363" />
+            </div>
+            <div class="bz-shadow"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rescue stories -->
+      <section class="bz-section">
+        <div class="wrap">
+          <div class="bz-head" data-reveal>
+            <h2>Buzzy to the rescue</h2>
+            <p>Two of the calls we get most, told Buzzy’s way.</p>
+          </div>
+          <div class="bz-stories">
+            {stories.map((s, i) => (
+              <article class="bz-story" data-reveal style={`--d: ${i * 120}ms`}>
+                <div class="bz-story-media">
+                  <video src={s.video} poster={s.poster} muted loop playsinline preload="metadata" data-bz-video></video>
+                  <button class="bz-sound" type="button" aria-pressed="false" data-bz-sound>Sound on</button>
+                </div>
+                <div class="bz-story-body">
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                  <a href={s.href}>{s.link}<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.arrow} /></a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- Services -->
+      <section id="services" class="bz-section bz-tint">
+        <div class="wrap">
+          <div class="bz-head" data-reveal>
+            <h2>Everything Buzzy can power up</h2>
+            <p>One licensed team for homes, new builds and businesses.</p>
+          </div>
+          <ul class="bz-services">
+            {services.map((s, i) => {
+              const slug = serviceSlugByIndex[i];
+              return (
+                <li class="bz-service" data-reveal style={`--d: ${(i % 4) * 70}ms`}>
+                  <span class="bz-service-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons[serviceIcons[i]]} /></span>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                  {slug && <a href={`/services/${slug}`}>Learn more<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.arrow} /></a>}
+                </li>
+              );
+            })}
           </ul>
         </div>
-        <svg class="hero-bolt" viewBox="0 0 24 24" aria-hidden="true">
-          <path class="bolt-fill" d={bolt} />
-          <path class="bolt-line" d={bolt} pathLength="1" />
-        </svg>
-      </div>
-    </section>
+      </section>
 
-    <SimpleSections base="" />
-  </main>
-    <FooterSimple />
+      <!-- Buzzy's promise -->
+      <section class="bz-section">
+        <div class="wrap bz-promise">
+          <div class="bz-promise-art" data-reveal>
+            <img src="/buzzy/three-quarter.png" alt="Buzzy the Electric Bulldog in his red cape" width="424" height="447" loading="lazy" />
+          </div>
+          <div data-reveal style="--d: 120ms">
+            <h2>Buzzy’s promise</h2>
+            <p class="bz-promise-text">Hiring an electrician shouldn’t be a gamble. We show up when we say we will, explain the work in plain language and leave your place clean.</p>
+            <ul class="bz-checks">
+              {promises.map((p) => <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.check} />{p}</li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section class="bz-section bz-blue">
+        <div class="wrap">
+          <div class="bz-head" data-reveal>
+            <h2>How it works</h2>
+            <p>No guesswork and no surprises, from your first message to final inspection.</p>
+          </div>
+          <ol class="bz-steps">
+            {steps.map((s, i) => (
+              <li data-reveal style={`--d: ${i * 110}ms`}>
+                <span class="bz-burst" aria-hidden="true">{i + 1}</span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <!-- FAQ + area -->
+      <section id="faq" class="bz-section">
+        <div class="wrap bz-faq-grid">
+          <div data-reveal>
+            <h2>Questions for Buzzy</h2>
+            <p class="bz-area">Based in Palm Bay, serving {areas.join(', ')} and all of Brevard County.</p>
+          </div>
+          <div class="bz-faqs">
+            {faqs.map((f, i) => (
+              <details class="bz-faq" data-reveal style={`--d: ${i * 60}ms`}>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- Quote -->
+      <section id="quote" class="bz-section bz-quote">
+        <div class="wrap bz-quote-grid">
+          <div class="bz-quote-copy" data-reveal>
+            <h2>Call Buzzy in</h2>
+            <p>Tell us what you need and we’ll get back to you with next steps and a no-pressure quote.</p>
+            <ul class="bz-contact">
+              <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.phone} /><a href={business.phoneHref}>{business.phone}</a></li>
+              <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.mail} /><a href={`mailto:${business.email}`}>{business.email}</a></li>
+              <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.pin} />{business.address}, {business.city}</li>
+            </ul>
+            <img class="bz-quote-buzzy" src="/buzzy/sparks.png" alt="" width="358" height="467" loading="lazy" />
+          </div>
+          <form id="quote-form" class="bz-form" data-reveal style="--d: 120ms" action={`mailto:${business.email}`} method="post" enctype="text/plain">
+            <div class="bz-row">
+              <label>Full name<input name="name" autocomplete="name" required /></label>
+              <label>Phone<input name="phone" type="tel" autocomplete="tel" required /></label>
+            </div>
+            <div class="bz-row">
+              <label>Email<input name="email" type="email" autocomplete="email" required /></label>
+              <label>City or ZIP<input name="city" autocomplete="postal-code" /></label>
+            </div>
+            <label>Service needed
+              <select name="service" required>
+                <option value="">Choose a service</option>
+                {serviceOptions.map((o) => <option>{o}</option>)}
+              </select>
+            </label>
+            <label>Tell us about the project<textarea name="message" rows="4"></textarea></label>
+            <button class="bz-btn bz-btn-red bz-btn-block" type="submit">Send Buzzy the details</button>
+            <p class="bz-form-note">Opens an email to {business.email}. We never share your info.</p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <FooterBuzzy />
+  </div>
 </Base>
+
+<script>
+  // Story videos play muted while on screen; a button turns sound on.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLVideoElement>('[data-bz-video]').forEach((video) => {
+    const button = video.parentElement?.querySelector<HTMLButtonElement>('[data-bz-sound]');
+    if (reduce) {
+      video.controls = true;
+    } else {
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) video.play().catch(() => (video.controls = true));
+        else video.pause();
+      }, { threshold: 0.4 }).observe(video);
+    }
+    button?.addEventListener('click', () => {
+      video.muted = !video.muted;
+      if (!video.muted) video.play().catch(() => {});
+      button.setAttribute('aria-pressed', String(!video.muted));
+      button.textContent = video.muted ? 'Sound on' : 'Sound off';
+    });
+  });
+</script>

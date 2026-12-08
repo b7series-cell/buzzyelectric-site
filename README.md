@@ -2,12 +2,12 @@
 
 Astro rebuild of buzzyelectric.com with four design renditions to compare, switched from the thin bar at the top of every page:
 
-| Rendition       | Home  | Service pages                                         |
-| :-------------- | :---- | :---------------------------------------------------- |
-| 1 Less is more  | `/`   | `/services/generac-generators`, `/services/panel-upgrades` |
-| 2 Classic       | `/v2` | `/v2/services/...`                                    |
-| 3 Cinematic     | `/v3` | `/v3/services/...`                                    |
-| 4 Buzzy         | `/v4` | `/v4/services/...`                                    |
+| Rendition                 | Home  | Service pages                                              |
+| :------------------------ | :---- | :--------------------------------------------------------- |
+| 4 Buzzy (default)         | `/`   | `/services/generac-generators`, `/services/panel-upgrades` |
+| 1 Less is more            | `/v1` | `/v1/services/...`                                         |
+| 2 Classic                 | `/v2` | `/v2/services/...`                                         |
+| 3 Cinematic               | `/v3` | `/v3/services/...`                                         |
 
 Every page carries `<meta name="robots" content="noindex, nofollow, noarchive">` so the previews stay out of search results. Remove it, and the rendition bar (`src/components/RenditionBar.astro`), before launch.
 

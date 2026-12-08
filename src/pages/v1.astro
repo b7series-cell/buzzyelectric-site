@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/global.css';
+import SimpleSections from '../components/SimpleSections.astro';
+import HeaderSimple from '../components/HeaderSimple.astro';
+import FooterSimple from '../components/FooterSimple.astro';
+import { business } from '../data/site';
+
+const bolt = 'M13 2 4 14h7l-1 8 9-12h-7l1-8z';
+---
+
+<Base
+  title="Licensed Electrician in Palm Bay & Brevard County | Buzzy Electric"
+  description="Buzzy Electric is a licensed and insured Palm Bay electrical contractor for residential, commercial and new construction work across Brevard County. We handle every permit and inspection."
+>
+<HeaderSimple home="/v1" />
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1 class="enter" style="--d: 0ms">Licensed electricians for all of Brevard County.</h1>
+          <p class="lede enter" style="--d: 120ms">
+            Based in Palm Bay. We plan the job, pull every permit and see it through final inspection, so it’s done right and done to code.
+          </p>
+          <div class="actions enter" style="--d: 240ms">
+            <a class="btn" href="#quote">Request a quote</a>
+            <a class="btn btn-ghost" href={business.phoneHref}>Call {business.phone}</a>
+          </div>
+          <ul class="facts enter" style="--d: 360ms">
+            <li>Licensed and insured, #{business.license}</li>
+            <li>Permits and inspections handled</li>
+            <li>Written quotes</li>
+          </ul>
+        </div>
+        <svg class="hero-bolt" viewBox="0 0 24 24" aria-hidden="true">
+          <path class="bolt-fill" d={bolt} />
+          <path class="bolt-line" d={bolt} pathLength="1" />
+        </svg>
+      </div>
+    </section>
+
+    <SimpleSections base="/v1" />
+  </main>
+    <FooterSimple />
+</Base>
